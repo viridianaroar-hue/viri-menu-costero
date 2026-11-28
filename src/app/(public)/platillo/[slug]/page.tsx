@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { preconnect } from "react-dom";
 import { Suspense } from "react";
 import { IconArrowLeft, IconCheck, IconInfo } from "@/components/icons";
 import { DishMedia } from "@/components/public/DishMedia";
@@ -47,6 +48,8 @@ async function DishContent({ params }: { params: Promise<{ slug: string }> }) {
   const category = menu.categories.find((c) => c.id === dish.categoryId);
   const poster = <DishMedia photo={dish.photos[0]} name={dish.name} sizes="(min-width: 768px) 768px, 100vw" priority />;
   const model = hasPublishedModel(dish) ? dish.model : null;
+  // Modelos en Supabase Storage: abrir la conexión (DNS + TLS) mientras el cliente lee la página.
+  if (model?.glbUrl?.startsWith("https://")) preconnect(new URL(model.glbUrl).origin, { crossOrigin: "anonymous" });
 
   return (
     <article className="pb-4">

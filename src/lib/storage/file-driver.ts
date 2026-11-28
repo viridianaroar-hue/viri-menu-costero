@@ -35,6 +35,13 @@ async function readJson(file: string): Promise<unknown | null> {
 function wrapWriteError(err: unknown): never {
   const code = (err as NodeJS.ErrnoException).code;
   if (code === "EROFS" || code === "EACCES" || code === "EPERM") {
+    if (process.env.VERCEL_ENV === "preview") {
+      const site = process.env.NEXT_PUBLIC_SITE_URL;
+      throw new StorageError(
+        "Estás en una vista previa de Vercel: aquí no se guardan cambios.",
+        site ? `Edita el menú en ${site}/admin` : "Edita el menú en el sitio de producción.",
+      );
+    }
     throw new StorageError(
       "Este servidor no permite guardar archivos en disco.",
       "Configura Supabase (SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY) para editar el menú en producción.",

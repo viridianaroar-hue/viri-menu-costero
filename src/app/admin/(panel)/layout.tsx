@@ -4,7 +4,11 @@ import { logout } from "../actions";
 import { AdminNav, AdminNavStatic } from "@/components/admin/AdminNav";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const driver = process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? "Supabase" : "Local (archivo)";
+  const hasSupabase = !!(process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+  const driver = hasSupabase ? "Supabase" : "Local (archivo)";
+  // En Vercel sin Supabase (p. ej. vistas previas) el disco es de solo lectura: avisar antes de editar.
+  const readOnly = !!process.env.VERCEL && !hasSupabase;
+  const site = process.env.NEXT_PUBLIC_SITE_URL;
   return (
     <div className="min-h-dvh bg-[#f4f3ef]">
       <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
@@ -25,6 +29,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </div>
       </header>
+      {readOnly && (
+        <div className="bg-amber-100 px-4 py-2.5 text-center text-sm text-amber-900" role="alert">
+          <strong>Vista previa de solo lectura:</strong> aquí no se guardan cambios.{" "}
+          {site ? (
+            <a href={`${site}/admin`} className="font-semibold underline">Editar en producción →</a>
+          ) : (
+            "Edita el menú desde el sitio de producción."
+          )}
+        </div>
+      )}
       <main className="mx-auto max-w-6xl px-4 py-6">
         <Suspense fallback={<div className="skeleton h-64 rounded-2xl" />}>{children}</Suspense>
       </main>

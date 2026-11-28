@@ -50,6 +50,8 @@ Tiempo hasta ver el 3D (modelo demo, servidor de pruebas **sin GPU**): 0,8 s en 
 
 Peso del motor 3D: ≈ 290 KB comprimidos, descargado solo en páginas de platillos con modelo.
 
+**Optimización 3D (28-nov-2026):** el modelo y el decodificador Draco se precargan en segundo plano (con el navegador libre o en la primera interacción; no con «ahorro de datos» ni en 2G/3G), la conexión a Supabase Storage se abre por adelantado y la rotación automática se detiene a los 30 s para ahorrar batería. Medido en 4G lenta: después de tocar «3D» se descargaban 81 KB en 3 solicitudes encadenadas; ahora **0 KB**. Lighthouse del detalle: rendimiento 99 → 100, TBT 110 → 60 ms. Con modelos reales de 1–3 MB el ahorro tras el toque es de varios segundos.
+
 ## 4. Limitaciones conocidas
 
 | Limitación | Impacto | Mitigación |

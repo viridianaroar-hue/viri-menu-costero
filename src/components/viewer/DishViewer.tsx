@@ -24,6 +24,28 @@ export function loadModelViewer() {
   return libPromise;
 }
 
+const DRACO_FILES = ["/vendor/draco/draco_wasm_wrapper.js", "/vendor/draco/draco_decoder.wasm"];
+const warmed = new Set<string>();
+
+/** ¿Conviene gastar datos en precargar? No con «ahorro de datos» ni en 2G/3G. */
+function canPrefetchHeavy(): boolean {
+  const c = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (!c) return true; // iOS/Safari no expone la API: se asume Wi‑Fi o 4G del restaurante
+  return !c.saveData && !["slow-2g", "2g", "3g"].includes(c.effectiveType ?? "");
+}
+
+/**
+ * Llena la caché HTTP en segundo plano para que, al tocar «3D», solo quede decodificar.
+ * Sin esto, modelo → contenedor Draco → decodificador se descargan en cadena tras el toque.
+ */
+function prefetch(url: string) {
+  if (warmed.has(url)) return;
+  warmed.add(url);
+  fetch(url, { priority: "low", credentials: "omit" } as RequestInit).catch(() => warmed.delete(url));
+}
+
+const AUTO_ROTATE_MS = 30_000; // tras ~1 vuelta se detiene: el visor deja de renderizar y ahorra batería
+
 type Phase = "poster" | "loading" | "ready" | "error";
 
 export function DishViewer({
@@ -49,6 +71,8 @@ export function DishViewer({
   const [notice, setNotice] = useState<string | null>(null);
   const [showPhoto, setShowPhoto] = useState(false);
   const mv = useRef<ModelViewerElement | null>(null);
+  const rotateTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(rotateTimer.current), []);
 
   // Detección AR y precarga de la librería cuando el navegador esté libre.
   useEffect(() => {
@@ -59,10 +83,25 @@ export function DishViewer({
     const warm = () => {
       events.forEach((e) => window.removeEventListener(e, warm));
       void loadModelViewer().catch(() => {});
+      DRACO_FILES.forEach((f) => prefetch(withBase(f))); // ~75 KB, compartidos por todos los platillos
+      if (canPrefetchHeavy()) prefetch(withBase(glbUrl));
     };
     events.forEach((e) => window.addEventListener(e, warm, { once: true, passive: true }));
-    return () => events.forEach((e) => window.removeEventListener(e, warm));
-  }, []);
+    // Además, con el navegador libre, solo descarga (sin ejecutar) decodificador y modelo:
+    // no cuesta CPU y cubre a quien toca «3D» antes de cualquier otra interacción.
+    const prefetchAssets = () => {
+      DRACO_FILES.forEach((f) => prefetch(withBase(f)));
+      if (canPrefetchHeavy()) prefetch(withBase(glbUrl));
+    };
+    const idle = "requestIdleCallback" in window
+      ? window.requestIdleCallback(prefetchAssets, { timeout: 4000 })
+      : (window as Window).setTimeout(prefetchAssets, 2500);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, warm));
+      if ("cancelIdleCallback" in window) window.cancelIdleCallback(idle);
+      else (window as Window).clearTimeout(idle);
+    };
+  }, [glbUrl]);
 
   const start = useCallback(async (wantAR: boolean) => {
     arIntent.current = wantAR;
@@ -88,6 +127,8 @@ export function DishViewer({
     const onLoad = () => {
       setPhase("ready");
       setCanAR(el.canActivateAR);
+      window.clearTimeout(rotateTimer.current);
+      rotateTimer.current = window.setTimeout(() => el.removeAttribute("auto-rotate"), AUTO_ROTATE_MS);
       // Si el cliente pidió AR, intentarlo apenas cargue el modelo.
       if (!arIntent.current) return;
       arIntent.current = false;
