@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { IconAR, IconCube, IconInfo, IconPhoto, IconRotate } from "@/components/icons";
+import { withBase } from "@/lib/base-path";
 import { AR_HELP, detectArPath, type ArPath } from "./ar-support";
 
 type ModelViewerElement = HTMLElement & {
@@ -14,7 +15,7 @@ let libPromise: Promise<unknown> | null = null;
 export function loadModelViewer() {
   if (!libPromise) {
     const w = self as unknown as { ModelViewerElement?: Record<string, string> };
-    w.ModelViewerElement = { ...(w.ModelViewerElement ?? {}), dracoDecoderLocation: "/vendor/draco/" };
+    w.ModelViewerElement = { ...(w.ModelViewerElement ?? {}), dracoDecoderLocation: withBase("/vendor/draco/") };
     libPromise = import("@google/model-viewer").catch((e) => {
       libPromise = null;
       throw e;
@@ -129,8 +130,8 @@ export function DishViewer({
               ref={attach as unknown as React.Ref<HTMLElement>}
               loading="eager"
               reveal="auto"
-              src={glbUrl}
-              ios-src={usdzUrl}
+              src={withBase(glbUrl)}
+              ios-src={withBase(usdzUrl)}
               alt={`Modelo 3D de ${name}`}
               camera-controls=""
               touch-action="pan-y"

@@ -48,3 +48,6 @@ next-env.d.ts
 /reports/tmp/
 !.env.example
 /listos/
+
+# GitHub Pages (build local)
+/pages-test/

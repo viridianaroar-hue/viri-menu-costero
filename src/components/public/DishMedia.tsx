@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { IconPlate } from "@/components/icons";
+import { withBase } from "@/lib/base-path";
 import type { Media } from "@/lib/menu/schema";
 
 /** Foto del platillo o un marcador elegante "Foto próximamente". */
@@ -19,7 +20,7 @@ export function DishMedia({
   if (photo) {
     return (
       <Image
-        src={photo.url}
+        src={withBase(photo.url)}
         alt={photo.alt || name}
         fill
         sizes={sizes}

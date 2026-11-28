@@ -78,6 +78,18 @@ Solo imprime QR con la URL definitiva en **HTTPS**: sin HTTPS los navegadores bl
 - La `service_role` de Supabase solo existe en el servidor; los archivos se suben con URLs firmadas de un solo uso.
 - `/admin` con `noindex` y sin iframes; cámara y WebXR permitidas solo para el propio sitio.
 
+## Copia estática en GitHub Pages
+
+| | |
+|---|---|
+| URL | https://viridianaroar-hue.github.io/viri-menu-costero/ (menú) · `/reporte/` (reporte del proyecto) |
+| Qué incluye | Inicio, catálogo, detalle, visor 3D y «Ver en mi mesa», con el contenido de `data/seed.json` |
+| Qué NO incluye | Panel `/admin`, subida de archivos ni datos de Supabase: los cambios del panel solo se ven en Vercel |
+| Cómo se publica | `.github/workflows/pages.yml`: cada push a `main` (o ejecución manual) corre `scripts/pages/build-pages.mjs` y publica `out/`. En los PR solo compila, como verificación |
+| Requisito (una vez) | Settings → Pages → Build and deployment → Source: **GitHub Actions** |
+| Indexación | `robots.txt` bloquea la copia; el sitio canónico es el de Vercel |
+| Costo | US$0 (repositorio público). Pages no admite uso comercial como hosting de negocio: el menú oficial sigue en Vercel |
+
 ## Flujo de cambios y rollback
 
 **Flujo normal:** rama de trabajo → Pull Request → revisión → fusión a `main` → Vercel publica en producción automáticamente (≈ 1 min). Cada rama que no es `main` genera una *vista previa* protegida para revisar antes de fusionar.

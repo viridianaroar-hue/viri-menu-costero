@@ -1,0 +1,58 @@
+# Publica en GitHub Pages la copia estática del menú (/) y el reporte del proyecto (/reporte/).
+# El sitio oficial con panel de administración sigue en Vercel; esta copia usa data/seed.json.
+#
+# - push a main / ejecución manual: compila y publica.
+# - pull request: solo compila, para detectar errores antes de fusionar.
+#
+# Requisito único: Settings → Pages → Build and deployment → Source: «GitHub Actions».
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Generar sitio estático (menú + reporte)
+        run: node scripts/pages/build-pages.mjs --in-place
+        env:
+          PAGES_BASE_PATH: /${{ github.event.repository.name }}
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: out
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

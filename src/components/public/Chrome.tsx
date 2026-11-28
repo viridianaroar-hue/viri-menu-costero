@@ -17,6 +17,14 @@ export function SiteFooter({ settings }: { settings: Settings }) {
       {settings.location && <p>{settings.location}</p>}
       <p className="mt-2">Precios en {settings.currency}. Las imágenes y modelos 3D son ilustrativos.</p>
       {settings.footerNote && <p className="mx-auto mt-1 max-w-md">{settings.footerNote}</p>}
+      {process.env.NEXT_PUBLIC_STATIC_COPY_OF && (
+        <p className="mx-auto mt-3 max-w-md">
+          Copia estática publicada en GitHub Pages. Menú oficial:{" "}
+          <a href={process.env.NEXT_PUBLIC_STATIC_COPY_OF} className="font-medium text-brand underline">
+            {process.env.NEXT_PUBLIC_STATIC_COPY_OF.replace(/^https?:\/\//, "")}
+          </a>
+        </p>
+      )}
     </footer>
   );
 }

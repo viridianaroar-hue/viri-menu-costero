@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reporte del menú 3D + AR</title>
+<meta name="description" content="Estado, pruebas, métricas, costos y siguientes pasos del menú digital 3D con realidad aumentada.">
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --brand:#0F3B4C;--brand-dark:#0A2A36;--accent:#C9A227;--accent-ink:#7A6114;
+  --bg:#F7F5F0;--card:#FFFFFF;--ink:#1B2328;--muted:#5F6B73;--line:#E5E1D8;
+  --ok:#1E7A4E;--ok-bg:#E8F5EE;--warn:#8A5A00;--warn-bg:#FFF4DC;--todo:#3F4B52;--todo-bg:#EEF0F1;
+}
+@media (prefers-color-scheme: dark){
+  :root{--bg:#0B1418;--card:#121E23;--ink:#E7ECEE;--muted:#9AA8AF;--line:#22333A;--accent-ink:#E0C25A;
+    --ok:#7FD3A6;--ok-bg:#12291F;--warn:#F2C46B;--warn-bg:#2B2210;--todo:#C3CDD2;--todo-bg:#1B262B;--brand:#9CC7D6;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--brand)}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px}
+header.hero{background:linear-gradient(160deg,#0A2A36,#0F3B4C);color:#fff;padding:48px 0 40px}
+.eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:#C9A227;font-weight:600;margin:0}
+h1{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:clamp(1.9rem,5vw,2.8rem);line-height:1.1;margin:.4rem 0 .6rem}
+.hero p{color:rgba(255,255,255,.82);max-width:640px;margin:0}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;font-weight:600;text-decoration:none;font-size:.92rem}
+.btn.primary{background:#C9A227;color:#0A2A36}
+.btn.ghost{border:1px solid rgba(255,255,255,.35);color:#fff}
+section{margin:36px 0}
+h2{font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:1.5rem;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.kpi b{display:block;font-size:1.7rem;line-height:1.1;color:var(--brand)}
+.kpi span{font-size:.82rem;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.ok{background:var(--ok-bg);color:var(--ok)} .warn{background:var(--warn-bg);color:var(--warn)} .todo{background:var(--todo-bg);color:var(--todo)}
+.scroll{overflow-x:auto}
+.shots{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.shots figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shots img{display:block;width:100%;height:auto}
+.shots figcaption{font-size:.78rem;color:var(--muted);padding:8px 10px}
+ol,ul{padding-left:1.2rem;margin:0}
+li{margin:.3rem 0}
+.note{font-size:.85rem;color:var(--muted)}
+.qr{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.qr img{width:160px;height:160px;background:#fff;border-radius:12px;padding:8px;border:1px solid var(--line)}
+footer{padding:32px 0 48px;color:var(--muted);font-size:.8rem;border-top:1px solid var(--line);margin-top:40px}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Reporte del proyecto · versión piloto 0.1</p>
+    <h1>Menú digital 3D con realidad aumentada</h1>
+    <p>El cliente escanea un QR, explora el menú, gira cada platillo en 3D y, si su teléfono lo permite, lo ve sobre su mesa a escala real. Sin instalar apps.</p>
+    <div class="links">
+      <a class="btn primary" href="https://menu-costero.vercel.app/menu">Abrir menú oficial</a>
+      <a class="btn ghost" href="../menu/">Copia en GitHub Pages</a>
+      <a class="btn ghost" href="https://github.com/viridianaroar-hue/viri-menu-costero">Código</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="h-kpi">
+    <h2 id="h-kpi">Resumen</h2>
+    <div class="grid">
+      <div class="kpi"><b>16/16</b><span>pruebas automáticas aprobadas (Android e iPhone)</span></div>
+      <div class="kpi"><b>99</b><span>rendimiento móvil (Lighthouse) en las 3 pantallas</span></div>
+      <div class="kpi"><b>100</b><span>accesibilidad, buenas prácticas y SEO</span></div>
+      <div class="kpi"><b>0,8 s</b><span>tiempo de carga visible (LCP) en 4G lenta simulada</span></div>
+      <div class="kpi"><b>US$0</b><span>costo mensual del piloto</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-estado">
+    <h2 id="h-estado">Estado por función</h2>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Función</th><th>Estado</th><th>Nota</th></tr></thead>
+        <tbody>
+          <tr><td>Inicio, catálogo, búsqueda y filtros</td><td><span class="tag ok">Probado</span></td><td>Diseño para teléfono primero</td></tr>
+          <tr><td>Visor 3D (girar, acercar, sombras)</td><td><span class="tag ok">Probado</span></td><td>El modelo demo mide exactamente 27 cm</td></tr>
+          <tr><td>«Ver en mi mesa» (iPhone y Android)</td><td><span class="tag warn">Falta prueba física</span></td><td>Implementado con escala fija; validar en teléfonos reales</td></tr>
+          <tr><td>Panel de administración protegido</td><td><span class="tag ok">Probado</span></td><td>Platillos, fotos, modelos, agotados, categorías, QR, respaldo</td></tr>
+          <tr><td>Revisión automática de modelos 3D</td><td><span class="tag ok">Probado</span></td><td>Detecta y corrige escala y orientación</td></tr>
+          <tr><td>Base de datos y archivos (Supabase)</td><td><span class="tag ok">Conectado</span></td><td>Menú guardado en producción</td></tr>
+          <tr><td>Publicación automática (GitHub → Vercel)</td><td><span class="tag ok">Activa</span></td><td>Cada cambio en la rama principal se publica solo</td></tr>
+          <tr><td>Menú, fotos y modelos reales</td><td><span class="tag todo">Pendiente</span></td><td>Hoy se muestra contenido de demostración</td></tr>
+          <tr><td>Analítica de uso (escaneos, aperturas 3D/AR)</td><td><span class="tag todo">Pendiente</span></td><td>Necesaria para medir el piloto</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-perf">
+    <h2 id="h-perf">Rendimiento medido</h2>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Pantalla</th><th>Rendimiento</th><th>Accesibilidad</th><th>LCP</th><th>CLS</th><th>Peso</th></tr></thead>
+        <tbody>
+          <tr><td>Inicio</td><td>99</td><td>100</td><td>0,8 s</td><td>0</td><td>280 KB</td></tr>
+          <tr><td>Menú</td><td>99</td><td>100</td><td>0,8 s</td><td>0</td><td>283 KB</td></tr>
+          <tr><td>Detalle de platillo</td><td>99</td><td>100</td><td>0,8 s</td><td>0,019</td><td>267 KB</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">Lighthouse 13.6, perfil móvil con 4G lenta y CPU 4× más lenta. El motor 3D (~290 KB) se descarga solo cuando el cliente lo pide.</p>
+  </section>
+
+  <section aria-labelledby="h-shots">
+    <h2 id="h-shots">Capturas</h2>
+    <div class="shots">
+      <figure><img src="capturas/1-inicio.png" alt="Pantalla de inicio del menú" loading="lazy"><figcaption>Inicio</figcaption></figure>
+      <figure><img src="capturas/2-menu.png" alt="Catálogo con búsqueda y categorías" loading="lazy"><figcaption>Catálogo</figcaption></figure>
+      <figure><img src="capturas/4-visor-3d.png" alt="Visor 3D de un tazón a escala real" loading="lazy"><figcaption>Visor 3D</figcaption></figure>
+      <figure><img src="capturas/5-admin.png" alt="Panel de administración en el teléfono" loading="lazy"><figcaption>Panel</figcaption></figure>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-costos">
+    <h2 id="h-costos">Costos</h2>
+    <div class="card scroll">
+      <table>
+        <thead><tr><th>Concepto</th><th>Piloto</th><th>Operación diaria</th></tr></thead>
+        <tbody>
+          <tr><td>Hosting del menú (Vercel)</td><td>US$0</td><td>US$20/mes (el plan gratuito es solo para uso no comercial)</td></tr>
+          <tr><td>Base de datos y archivos (Supabase)</td><td>US$0</td><td>US$0–25/mes</td></tr>
+          <tr><td>Escaneo 3D (app KIRI Engine)</td><td>US$0</td><td>US$0–80/año</td></tr>
+          <tr><td>Copia y reporte en GitHub Pages</td><td>US$0</td><td>US$0 (repositorio público)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note">El mayor costo real es el tiempo de captura: unos 15–25 minutos por platillo entre emplatado, fotos y proceso.</p>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">Siguientes pasos</h2>
+    <ol>
+      <li>Probar «Ver en mi mesa» en un iPhone y un Android, y medir el plato virtual contra el real.</li>
+      <li>Cargar el menú real y elegir 5 platillos estrella para el piloto.</li>
+      <li>Medir la vajilla y escanear esos 5 platillos.</li>
+      <li>Activar la analítica y medir durante 2 semanas: escaneos de QR, aperturas de 3D/AR y comentarios de meseros.</li>
+      <li>Decidir con esos datos si se escala al menú completo.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-qr">
+    <h2 id="h-qr">Código QR del menú oficial</h2>
+    <div class="qr">
+      <img src="qr/qr-menu.svg" alt="Código QR que abre menu-costero.vercel.app/menu">
+      <p class="note">Abre <a href="https://menu-costero.vercel.app/menu">menu-costero.vercel.app/menu</a>. Es para pruebas: no lo imprimas en volumen hasta definir el dominio final.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    Contenido de demostración: los platillos y precios vienen de una simulación académica y no están confirmados. La copia en GitHub Pages es estática y no incluye el panel de administración.
+  </div>
+</footer>
+</body>
+</html>

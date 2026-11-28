@@ -4,6 +4,8 @@ Menú web para restaurante: el cliente escanea un QR, explora el menú, gira cad
 
 > **En línea (piloto):** https://menu-costero.vercel.app · QR en [docs/qr](docs/qr)
 >
+> **Copia estática y reporte (GitHub Pages):** https://viridianaroar-hue.github.io/viri-menu-costero/ · [reporte](https://viridianaroar-hue.github.io/viri-menu-costero/reporte/)
+>
 > Estado: versión funcional con contenido de **demostración**. Falta cargar el menú real, fotos, modelos 3D reales y desplegar. Ver [docs/REPORTE.md](docs/REPORTE.md).
 
 ## Qué incluye
