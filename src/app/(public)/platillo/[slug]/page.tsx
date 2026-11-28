@@ -140,6 +140,8 @@ async function DishContent({ params }: { params: Promise<{ slug: string }> }) {
               {MODEL_SOURCE_LABELS[model.source]}.{" "}
               {model.source === "ia_generativa" &&
                 "Es una representación aproximada creada con IA a partir de fotografías; puede diferir del platillo servido. "}
+              {model.source === "foto_relieve" &&
+                "La foto real se colocó sobre un plato a escala; el volumen de la comida es estimado y puede diferir del platillo servido. "}
               {model.notes}
             </InfoRow>
           )}

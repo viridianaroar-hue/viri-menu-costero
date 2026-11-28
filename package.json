@@ -15,7 +15,10 @@
     "vendor:decoders": "node scripts/copy-decoders.mjs",
     "postinstall": "node scripts/copy-decoders.mjs",
     "test:e2e": "playwright test --trace off",
-    "perf": "node scripts/perf/lighthouse.mjs"
+    "perf": "node scripts/perf/lighthouse.mjs",
+    "platillo:foto": "node --no-warnings scripts/platillos/procesar.mjs",
+    "platillo:video": "node scripts/platillos/video-giro.mjs",
+    "platillos:estado": "node scripts/platillos/estado.mjs"
   },
   "dependencies": {
     "@google/model-viewer": "^4.4.0",

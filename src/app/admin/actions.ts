@@ -7,7 +7,7 @@ import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/server";
 import { checkPassword, createSessionToken, SESSION_COOKIE, SESSION_TTL_SECONDS } from "@/lib/auth/session";
 import { getMenuFresh, MENU_TAG } from "@/lib/menu/data";
-import { categorySchema, dishSchema, menuSchema, settingsSchema, slugify, type Menu } from "@/lib/menu/schema";
+import { categorySchema, dishSchema, menuSchema, seasonSchema, settingsSchema, slugify, type Menu } from "@/lib/menu/schema";
 import { getDriver, StorageError, type UploadTicket } from "@/lib/storage";
 import { allowedUploadType, uploadPath } from "@/lib/uploads";
 
@@ -151,10 +151,14 @@ export async function saveCategory(input: unknown): Promise<ActionResult> {
       const raw = input as Record<string, unknown>;
       const id = raw.id ? String(raw.id) : `cat-${Date.now().toString(36)}`;
       const existing = menu.categories.find((c) => c.id === id);
+      // seasonId "" = menú habitual; ausente = conservar la asignación actual.
+      const seasonId = raw.seasonId === "" ? undefined : ((raw.seasonId as string | undefined) ?? existing?.seasonId);
+      if (seasonId && !menu.seasons.some((t) => t.id === seasonId)) throw new Error("La temporada no existe.");
       const cat = categorySchema.parse({
         ...existing,
         ...raw,
         id,
+        seasonId,
         slug: slugify(String(raw.slug || raw.name || "categoria")),
         order: existing?.order ?? menu.categories.length,
       });
@@ -192,6 +196,51 @@ export async function moveCategory(id: string, dir: -1 | 1): Promise<ActionResul
       [list[i], list[j]] = [list[j], list[i]];
       list.forEach((c, k) => (c.order = k));
       menu.categories = list;
+    });
+    return { ok: true };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+// ───────────── Temporadas ─────────────
+
+export async function saveSeason(input: unknown): Promise<ActionResult<{ id: string }>> {
+  try {
+    let savedId = "";
+    await mutate((menu) => {
+      const raw = input as Record<string, unknown>;
+      const id = raw.id ? String(raw.id) : `temp-${Date.now().toString(36)}`;
+      const existing = menu.seasons.find((t) => t.id === id);
+      const base = slugify(String(raw.slug || raw.name || "temporada")) || "temporada";
+      let slug = base;
+      for (let i = 2; menu.seasons.some((t) => t.slug === slug && t.id !== id); i++) slug = `${base}-${i}`;
+      const season = seasonSchema.parse({
+        ...existing,
+        ...raw,
+        id,
+        slug,
+        startsAt: raw.startsAt ? String(raw.startsAt) : undefined,
+        endsAt: raw.endsAt ? String(raw.endsAt) : undefined,
+        order: existing?.order ?? menu.seasons.length,
+      });
+      if (existing) menu.seasons[menu.seasons.indexOf(existing)] = season;
+      else menu.seasons.push(season);
+      savedId = id;
+    });
+    return { ok: true, data: { id: savedId } };
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+export async function deleteSeason(id: string): Promise<ActionResult> {
+  try {
+    await mutate((menu) => {
+      if (menu.categories.some((c) => c.seasonId === id)) {
+        throw new Error("La temporada tiene categorías. Pásalas al menú habitual o elimínalas primero.");
+      }
+      menu.seasons = menu.seasons.filter((t) => t.id !== id);
     });
     return { ok: true };
   } catch (err) {

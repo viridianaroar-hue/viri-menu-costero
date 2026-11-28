@@ -35,7 +35,7 @@ export default async function AdminHome() {
         ))}
       </div>
       <DishTable
-        categories={[...menu.categories].sort((a, b) => a.order - b.order)}
+        categories={[...menu.categories].sort((a, b) => a.order - b.order).map((c) => (c.seasonId ? { ...c, name: `${c.name} · ${menu.seasons.find((t) => t.id === c.seasonId)?.name ?? "Temporada"}` } : c))}
         dishes={menu.dishes}
         currency={menu.settings.currency}
       />

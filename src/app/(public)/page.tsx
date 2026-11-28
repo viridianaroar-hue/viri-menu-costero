@@ -2,13 +2,16 @@ import Link from "next/link";
 import { IconAR, IconArrowRight, IconCube } from "@/components/icons";
 import { DishMedia } from "@/components/public/DishMedia";
 import { formatPrice } from "@/lib/format";
-import { getMenu, hasPublishedModel, publicDishes, visibleCategories } from "@/lib/menu/data";
+import { SeasonGate } from "@/components/season/SeasonGate";
+import { SeasonBanner } from "@/components/season/SeasonSection";
+import { activeSeasons, getMenu, getRestaurantNow, hasPublishedModel, regularCategories, regularDishes } from "@/lib/menu/data";
 
 export default async function HomePage() {
   const menu = await getMenu();
   const { settings } = menu;
-  const categories = visibleCategories(menu);
-  const dishes = publicDishes(menu);
+  const categories = regularCategories(menu);
+  const dishes = regularDishes(menu);
+  const seasons = activeSeasons(menu, await getRestaurantNow(settings.timezone));
   const featured = dishes
     .filter((d) => d.featured || hasPublishedModel(d))
     .sort((a, b) => Number(hasPublishedModel(b)) - Number(hasPublishedModel(a)))
@@ -47,6 +50,16 @@ export default async function HomePage() {
           </div>
         </div>
       </section>
+
+      {seasons.length > 0 && (
+        <div className="mx-auto max-w-3xl space-y-3 px-4 pt-6">
+          {seasons.map((s) => (
+            <SeasonGate key={s.id} startsAt={s.startsAt} endsAt={s.endsAt} timeZone={settings.timezone}>
+              <SeasonBanner season={s} />
+            </SeasonGate>
+          ))}
+        </div>
+      )}
 
       <section className="mx-auto max-w-3xl px-4 pt-8" aria-labelledby="h-cat">
         <h2 id="h-cat" className="mb-3 font-display text-xl font-semibold text-brand-dark">Categorías</h2>

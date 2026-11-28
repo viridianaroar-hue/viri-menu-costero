@@ -51,3 +51,7 @@ next-env.d.ts
 
 # GitHub Pages (build local)
 /pages-test/
+
+# Proceso de fotos: originales y temporales no se versionan (pueden pesar mucho)
+/platillos-proceso/*/original.*
+/platillos-proceso/*/modelo-crudo.glb

@@ -14,7 +14,8 @@
       "accent": "#C9A227",
       "surface": "#F7F5F0"
     },
-    "footerNote": "Contenido de demostración tomado de una simulación académica: platillos y precios no confirmados."
+    "footerNote": "Contenido de demostración tomado de una simulación académica: platillos y precios no confirmados.",
+    "timezone": "America/Mexico_City"
   },
   "categories": [
     {
@@ -590,5 +591,16 @@
       "updatedAt": "2026-11-25T17:39:32.049Z"
     }
   ],
-  "updatedAt": "2026-11-25T17:39:32.049Z"
+  "updatedAt": "2026-11-25T17:39:32.049Z",
+  "seasons": [
+    {
+      "id": "temp-navidad",
+      "slug": "menu-navideno",
+      "name": "Menú Navideño",
+      "tagline": "",
+      "theme": "navidad",
+      "visible": true,
+      "order": 0
+    }
+  ]
 }

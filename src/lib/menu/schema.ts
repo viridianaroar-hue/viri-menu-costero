@@ -63,6 +63,7 @@ export const MODEL_STATUS_LABELS: Record<(typeof MODEL_STATUS)[number], string> 
 
 export const MODEL_SOURCES = [
   "fotogrametria",
+  "foto_relieve",
   "ia_generativa",
   "modelado_manual",
   "demo",
@@ -70,6 +71,7 @@ export const MODEL_SOURCES = [
 
 export const MODEL_SOURCE_LABELS: Record<(typeof MODEL_SOURCES)[number], string> = {
   fotogrametria: "Escaneo real (fotogrametría)",
+  foto_relieve: "Aproximación 3D a partir de una foto del platillo",
   ia_generativa: "Generado con IA a partir de fotos",
   modelado_manual: "Modelado manual",
   demo: "Modelo técnico de demostración",
@@ -153,6 +155,38 @@ export const dishSchema = z.object({
   updatedAt: z.string().default(() => new Date(0).toISOString()),
 });
 
+export const SEASON_THEMES = ["navidad", "fin_de_anio", "dia_de_muertos", "neutral"] as const;
+export const SEASON_THEME_LABELS: Record<(typeof SEASON_THEMES)[number], string> = {
+  navidad: "Navidad",
+  fin_de_anio: "Fin de año",
+  dia_de_muertos: "Día de Muertos",
+  neutral: "Sin decoración especial",
+};
+
+/** Fecha y hora local del restaurante, sin zona: "2026-12-01T00:00". */
+const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Formato AAAA-MM-DDTHH:MM");
+
+/**
+ * Menú de temporada (p. ej. navideño): sección aparte del menú habitual, con sus propias
+ * categorías, decoración y vigencia. Sin fechas = borrador (nunca se publica sola).
+ */
+export const seasonSchema = z
+  .object({
+    id: z.string().min(1),
+    slug,
+    name: z.string().min(1).max(60),
+    tagline: z.string().max(160).default(""),
+    theme: z.enum(SEASON_THEMES).default("neutral"),
+    startsAt: localDateTime.optional(),
+    endsAt: localDateTime.optional(),
+    visible: z.boolean().default(true),
+    order: z.number().int().default(0),
+  })
+  .refine((s) => !s.startsAt || !s.endsAt || s.startsAt < s.endsAt, {
+    message: "La fecha de fin debe ser posterior a la de inicio",
+    path: ["endsAt"],
+  });
+
 export const categorySchema = z.object({
   id: z.string().min(1),
   slug,
@@ -160,6 +194,8 @@ export const categorySchema = z.object({
   description: z.string().max(200).default(""),
   order: z.number().int().default(0),
   visible: z.boolean().default(true),
+  /** Si existe, la categoría pertenece a un menú de temporada y no al menú habitual. */
+  seasonId: z.string().optional(),
 });
 
 export const settingsSchema = z.object({
@@ -182,6 +218,8 @@ export const settingsSchema = z.object({
     })
     .default({ primary: "#0F3B4C", primaryDark: "#0A2A36", accent: "#C9A227", surface: "#F7F5F0" }),
   footerNote: z.string().max(200).default(""),
+  /** Zona horaria del restaurante: define cuándo empiezan y terminan las temporadas. */
+  timezone: z.string().default("America/Mexico_City"),
 });
 
 export const menuSchema = z.object({
@@ -189,6 +227,7 @@ export const menuSchema = z.object({
   settings: settingsSchema,
   categories: z.array(categorySchema),
   dishes: z.array(dishSchema),
+  seasons: z.array(seasonSchema).default([]),
   updatedAt: z.string().default(() => new Date(0).toISOString()),
 });
 
@@ -196,6 +235,8 @@ export type Media = z.infer<typeof mediaSchema>;
 export type ModelReport = z.infer<typeof modelReportSchema>;
 export type Dish = z.infer<typeof dishSchema>;
 export type Category = z.infer<typeof categorySchema>;
+export type Season = z.infer<typeof seasonSchema>;
+export type SeasonTheme = (typeof SEASON_THEMES)[number];
 export type Settings = z.infer<typeof settingsSchema>;
 export type Menu = z.infer<typeof menuSchema>;
 export type Allergen = (typeof ALLERGENS)[number];

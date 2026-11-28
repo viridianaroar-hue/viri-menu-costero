@@ -118,3 +118,33 @@ model-viewer {
   height: 100%;
   background: transparent;
 }
+
+/* Decoración de temporada: nieve / confeti suaves (solo CSS, sin imágenes) */
+.season-snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.season-snow i {
+  position: absolute;
+  top: -6%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #fff;
+  filter: blur(0.4px);
+  animation: snowfall linear infinite;
+}
+.season-snow i.confetti {
+  width: 5px;
+  height: 9px;
+  border-radius: 1px;
+}
+@keyframes snowfall {
+  from { transform: translate3d(0, 0, 0) rotate(0deg); }
+  to { transform: translate3d(14px, 760px, 0) rotate(220deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .season-snow { display: none; }
+}

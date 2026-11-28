@@ -50,8 +50,12 @@ const seed = {
     currency: "MXN", publicUrl: "", demoMode: true,
     theme: { primary: "#0F3B4C", primaryDark: "#0A2A36", accent: "#C9A227", surface: "#F7F5F0" },
     footerNote: "Contenido de demostración tomado de una simulación académica: platillos y precios no confirmados.",
+    timezone: "America/Mexico_City",
   },
-  categories, dishes, updatedAt: now,
+  categories, dishes,
+  // Borrador sin fechas: se activa cuando se definan inicio y fin en /admin/temporadas.
+  seasons: [{ id: "temp-navidad", slug: "menu-navideno", name: "Menú Navideño", tagline: "", theme: "navidad", visible: true, order: 0 }],
+  updatedAt: now,
 };
 writeFileSync("data/seed.json", JSON.stringify(seed, null, 2) + "\n");
 console.log(`seed: ${categories.length} categorías, ${dishes.length} platillos`);
