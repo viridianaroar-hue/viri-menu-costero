@@ -64,3 +64,44 @@ test("SEO y seguridad básica", async ({ request }) => {
   expect((await request.put("/api/admin/upload/fotos/x.jpg", { data: "x" })).status()).toBe(401);
   expect((await request.get("/api/files/../../package.json")).status()).toBe(404);
 });
+
+test("AR: pide permiso de cámara antes de abrir la vista en mesa", async ({ page }, info) => {
+  test.skip(info.project.name !== "android", "La vía AR se detecta con agente de usuario Android");
+  await page.goto("/platillo/ceviche-de-camaron");
+  await page.getByTestId("btn-ar").click();
+  const sheet = page.getByTestId("camera-sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet).toContainText("Usaremos la cámara de tu teléfono");
+  await expect(sheet).toContainText("no grabamos ni guardamos imágenes");
+  await expect(sheet).toContainText("Tamaño real");
+  await page.getByTestId("ar-resizable").check({ force: true });
+  await expect(sheet).toContainText("Tamaño ajustable");
+  await page.getByTestId("camera-later").click();
+  await expect(sheet).toBeHidden();
+  // Al cerrar, sigue cargando el 3D como alternativa
+  await page.waitForFunction(() => (document.querySelector("model-viewer") as unknown as { loaded: boolean })?.loaded, null, { timeout: 30_000 });
+});
+
+test("visor 3D: zoom, vistas, giro y pantalla completa", async ({ page }) => {
+  await page.goto("/platillo/sopa-de-mariscos");
+  await page.getByTestId("btn-3d").click();
+  await page.waitForFunction(() => (document.querySelector("model-viewer") as unknown as { loaded: boolean })?.loaded, null, { timeout: 30_000 });
+  const fov = () => page.evaluate(() => (document.querySelector("model-viewer") as unknown as { getFieldOfView(): number }).getFieldOfView());
+  const before = await fov();
+  await page.getByTestId("ctl-zoom-in").click();
+  await expect.poll(fov, { timeout: 5_000 }).toBeLessThan(before);
+  await page.getByTestId("ctl-view").click();
+  await expect(page.getByTestId("ctl-view")).toContainText("Arriba");
+  // Cambiar de vista detiene el giro; el botón lo reactiva.
+  await expect(page.locator("model-viewer")).not.toHaveAttribute("auto-rotate", /.*/);
+  await page.getByTestId("ctl-rotate").click();
+  await expect(page.locator("model-viewer")).toHaveAttribute("auto-rotate", "");
+  await page.getByTestId("ctl-expand").click();
+  const vp = page.viewportSize()!;
+  const box = await page.getByTestId("viewer-stage").boundingBox();
+  expect(Math.round(box!.height)).toBe(vp.height);
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("ctl-expand")).toHaveAttribute("aria-label", "Pantalla completa");
+  await page.getByTestId("ctl-reset").click();
+  await expect(page.getByTestId("ctl-view")).toContainText("3/4");
+});

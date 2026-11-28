@@ -22,6 +22,7 @@ type ModelViewerProps = DetailedHTMLProps<HTMLAttributes<HTMLElement>, HTMLEleme
   "tone-mapping"?: string;
   "interaction-prompt"?: string;
   "auto-rotate"?: string;
+  "min-field-of-view"?: string;
   "auto-rotate-delay"?: string;
   "rotation-per-second"?: string;
   loading?: string;

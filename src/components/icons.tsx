@@ -41,3 +41,27 @@ export const IconPlate = (p: P) => (
     <path d="M28 18.5c-1-1.6.6-3 0-4.6M32 17c-1-1.6.6-3 0-4.6M36 18.5c-1-1.6.6-3 0-4.6" opacity=".6" />
   </svg>
 );
+export const IconPlus = (p: P) => (
+  <svg {...base} {...p}><path d="M12 5v14M5 12h14" /></svg>
+);
+export const IconMinus = (p: P) => (
+  <svg {...base} {...p}><path d="M5 12h14" /></svg>
+);
+export const IconExpand = (p: P) => (
+  <svg {...base} {...p}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+);
+export const IconCollapse = (p: P) => (
+  <svg {...base} {...p}><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+);
+export const IconEye = (p: P) => (
+  <svg {...base} {...p}><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" /><circle cx="12" cy="12" r="2.8" /></svg>
+);
+export const IconPause = (p: P) => (
+  <svg {...base} {...p}><path d="M9 5v14M15 5v14" /></svg>
+);
+export const IconPlay = (p: P) => (
+  <svg {...base} {...p}><path d="M8 5.5v13l10-6.5Z" /></svg>
+);
+export const IconCamera = (p: P) => (
+  <svg {...base} {...p}><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4Z" /><circle cx="12" cy="13" r="3.5" /></svg>
+);
